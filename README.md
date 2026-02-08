@@ -1,6 +1,6 @@
 # ChatEILCO
 
-![ChatEILCO Project Poster](./Gabarits%20des%20posters.png)
+![ChatEILCO Project Poster](./Gabarits%20des%20posters.svg)
 
 ChatEILCO est une application web intelligente basée sur une architecture RAG (Retrieval-Augmented Generation) conçue pour fournir des réponses précises et contextualisées concernant les informations académiques et administratives de l'école EILCO.
 

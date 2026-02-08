@@ -79,7 +79,7 @@ class Knowledge_base:
         model_kwargs = {'device': 'cuda', 'trust_remote_code': True}
 
         # Define the encoding arguments (optional)
-        encode_kwargs = {'normalize_embeddings': True}
+        encode_kwargs = {'normalize_embeddings': True, 'batch_size': 8}
         embeddings = HuggingFaceEmbeddings(model_name=self.EMBED_MODEL_ID, model_kwargs=model_kwargs, encode_kwargs=encode_kwargs)
         index = faiss.IndexFlatL2(len(embeddings.embed_query("hello world")))
         self.vectorstore = FAISS(

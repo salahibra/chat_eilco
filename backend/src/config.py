@@ -10,7 +10,7 @@ class Config:
         config_dir = Path(__file__).resolve().parent
         backend_dir = config_dir.parent
         
-        self.dir_files = str(backend_dir / "data" / "pdf_files")
+        self.dir_files = str(backend_dir / "data" / "test_file")
         self.embedding_model_id = "nvidia/llama-nemotron-embed-1b-v2"
         self.export_type = ExportType.DOC_CHUNKS
         self.question = "EILCO?"

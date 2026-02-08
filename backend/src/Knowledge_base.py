@@ -76,10 +76,10 @@ class Knowledge_base:
             The FAISS vector store instance after ingestion
         """
         # Define the model execution arguments
-        model_kwargs = {'device': 'cuda', 'trust_remote_code': True}
+        model_kwargs = {'device': 'cpu', 'trust_remote_code': True}
 
         # Define the encoding arguments (optional)
-        encode_kwargs = {'normalize_embeddings': True, 'batch_size': 8}
+        encode_kwargs = {'normalize_embeddings': True}
         embeddings = HuggingFaceEmbeddings(model_name=self.EMBED_MODEL_ID, model_kwargs=model_kwargs, encode_kwargs=encode_kwargs)
         index = faiss.IndexFlatL2(len(embeddings.embed_query("hello world")))
         self.vectorstore = FAISS(
@@ -98,7 +98,7 @@ class Knowledge_base:
         This method checks if a persisted vector store exists. If it does, it loads it directly. If not, it goes through the full process of loading documents, splitting them into chunks, and ingesting them into a new vector store, which is then saved for future use.
         """
         if os.path.exists(self.persist_directory):
-            self.vectorstore = FAISS.load_local(self.persist_directory, HuggingFaceEmbeddings(model_name=self.EMBED_MODEL_ID, model_kwargs={'device': 'cuda', 'trust_remote_code': True}, encode_kwargs={'normalize_embeddings': True, 'batch_size': 8}), allow_dangerous_deserialization=True)
+            self.vectorstore = FAISS.load_local(self.persist_directory, HuggingFaceEmbeddings(model_name=self.EMBED_MODEL_ID, model_kwargs={'device': 'cpu', 'trust_remote_code': True}, encode_kwargs={'normalize_embeddings': True}), allow_dangerous_deserialization=True)
         else:
             documents = self.loader()
             self.splitter(documents)

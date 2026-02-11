@@ -4,7 +4,7 @@ import requests
 from collections import Counter
 from rouge_score import rouge_scorer
 from sentence_transformers import SentenceTransformer, util
-import pandas as pd
+import pandas as pd, numpy as np
 import matplotlib.pyplot as plt
 
 # ==========================
@@ -219,7 +219,7 @@ plt.xticks(rotation=30, ha='right', fontsize=10)
 ax1.bar_label(bars, fmt='%.2f', padding=3, fontsize=11, fontweight='bold')
 
 plt.tight_layout()
-plt.savefig('benchmarks/global_average_french.png', dpi=300)
+plt.savefig(f'{benchmark_folder}/global_average_french.png', dpi=300)
 plt.show()
 
 # ---------------------------------------------------------
@@ -254,5 +254,5 @@ plt.legend(title="Type de Donnée", fontsize=12, loc='upper left')
 plt.grid(axis='y', linestyle='--', alpha=0.5)
 
 plt.tight_layout()
-plt.savefig('{benchmark_folder}/type_comparison_french.png', dpi=300)
+plt.savefig(f'{benchmark_folder}/type_comparison_french.png', dpi=300)
 plt.show()

@@ -8,6 +8,13 @@ L'application combine un frontend interactif avec un backend puissant utilisant 
 
 ## Frontend
 
+### Exécution en mode développement
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
 ### Exécution du Frontend avec Docker
 
 Pour exécuter l’application frontend à l’aide de Docker, exécutez la commande suivante depuis le répertoire `frontend` :

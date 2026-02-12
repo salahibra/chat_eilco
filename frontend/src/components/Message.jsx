@@ -1,17 +1,15 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Copy, Check } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import './Message.css'
 
-export default function Message({ message }) {
+const CopyButton = ({ text }) => {
   const [copied, setCopied] = useState(false)
-  const [hoveredSourceIndex, setHoveredSourceIndex] = useState(null)
-  const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0, showAbove: true })
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(message.text)
+      await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
@@ -19,93 +17,111 @@ export default function Message({ message }) {
     }
   }
 
-  const handleSourceMouseEnter = (e, idx) => {
-    setHoveredSourceIndex(idx)
-    const rect = e.currentTarget.getBoundingClientRect()
-    const tooltipHeight = 250 // Approximate height of tooltip
-    const spaceAbove = rect.top
-    const spaceBelow = window.innerHeight - rect.bottom
-    
-    // If more space below than above, show below; otherwise show above
-    const showAbove = spaceAbove > spaceBelow && spaceAbove > tooltipHeight + 20
+  return (
+    <button
+      className="btn btn-sm border-0 align-self-end copy-btn"
+      onClick={handleCopy}
+      title="Copy message"
+    >
+      {copied ? <Check size={16} className="text-success" /> : <Copy size={16} />}
+    </button>
+  )
+}
 
-    setTooltipPos({
-      top: showAbove ? rect.top : rect.bottom,
-      left: rect.left + rect.width / 2,
-      showAbove,
-    })
-  }
+const SourceCitation = ({ source, index }) => {
+  const [showTooltip, setShowTooltip] = useState(false)
+  const [position, setPosition] = useState({ top: 0, left: 0, isAbove: true })
+  const spanRef = useRef(null)
 
-  const handleSourceMouseLeave = () => {
-    setHoveredSourceIndex(null)
-  }
+  // Calculate position only when showing
+  useEffect(() => {
+    if (showTooltip && spanRef.current) {
+      const rect = spanRef.current.getBoundingClientRect()
+      const tooltipHeight = 200 // Est. max height
+      const spaceAbove = rect.top
+      const spaceBelow = window.innerHeight - rect.bottom
+      
+      // Eviter source cachée on hover
+      const isAbove = spaceAbove > spaceBelow && spaceAbove > tooltipHeight
 
-  const isUser = message.sender === 'user'
-  const sources = message.sources || []
+      setPosition({
+        top: isAbove ? rect.top : rect.bottom,
+        left: rect.left + rect.width / 2,
+        isAbove
+      })
+    }
+  }, [showTooltip])
 
   return (
-    <div className={`d-flex gap-2 message-wrapper ${isUser ? 'justify-content-end' : 'justify-content-start'}`}>
-      <div className={`message-content rounded-3 p-3 ${isUser ? 'bg-primary text-white' : 'bg-light text-dark'}`} style={{ maxWidth: '70%' }}>
+    <>
+      <span
+        ref={spanRef}
+        className="source-reference"
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+      >
+        [{index + 1}]
+      </span>
+
+      {showTooltip && (
+        <div 
+          className="source-tooltip"
+          style={{
+            top: `${position.top}px`,
+            left: `${position.left}px`,
+            transform: position.isAbove 
+              ? 'translate(-50%, -100%)' 
+              : 'translate(-50%, 8px)',
+            position: 'fixed',
+            zIndex: 1000
+          }}
+        >
+          <div className="source-header">
+            <strong>{source.Filename}</strong>
+            <span className="source-page">Page {source.Page}</span>
+          </div>
+          <div className="source-content">
+            {source.Content}
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+const BotMessageContent = ({ text, sources }) => (
+  <div className="bot-message-text">
+    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+      {text}
+    </ReactMarkdown>
+    
+    {sources?.length > 0 && (
+      <div className="sources-footer">
+        {sources.map((source, idx) => (
+          <SourceCitation key={idx} source={source} index={idx} />
+        ))}
+      </div>
+    )}
+  </div>
+)
+
+export default function Message({ message }) {
+  const isUser = message.sender === 'user'
+  
+  const wrapperClass = isUser ? 'justify-content-end' : 'justify-content-start'
+  const bubbleClass = isUser ? 'bg-primary text-white' : 'bg-light text-dark'
+
+  return (
+    <div className={`d-flex gap-2 message-wrapper ${wrapperClass}`}>
+      <div className={`message-content rounded-3 p-3 ${bubbleClass}`} style={{ maxWidth: '70%' }}>
         {isUser ? (
           <p className="mb-0">{message.text}</p>
         ) : (
-          <div className="bot-message-text">
-            <ReactMarkdown 
-              remarkPlugins={[remarkGfm]}
-            >
-              {message.text}
-            </ReactMarkdown>
-            
-            {/* Sources at the end as [1], [2], ... */}
-            {sources.length > 0 && (
-              <div className="sources-footer">
-                {sources.map((source, idx) => (
-                  <span
-                    key={idx}
-                    className="source-reference"
-                    onMouseEnter={(e) => handleSourceMouseEnter(e, idx)}
-                    onMouseLeave={handleSourceMouseLeave}
-                  >
-                    [{idx + 1}]
-                  </span>
-                ))}
-              </div>
-            )}
-            
-            {/* Source tooltip on hover */}
-            {hoveredSourceIndex !== null && sources[hoveredSourceIndex] && (
-              <div 
-                className="source-tooltip"
-                style={{
-                  top: `${tooltipPos.top}px`,
-                  left: `${tooltipPos.left}px`,
-                  transform: tooltipPos.showAbove 
-                    ? 'translate(-50%, -100%)' 
-                    : 'translate(-50%, 8px)',
-                }}
-              >
-                <div className="source-header">
-                  <strong>{sources[hoveredSourceIndex].Filename}</strong>
-                  <span className="source-page">Page {sources[hoveredSourceIndex].Page}</span>
-                </div>
-                <div className="source-content">
-                  {sources[hoveredSourceIndex].Content}
-                </div>
-              </div>
-            )}
-          </div>
+          <BotMessageContent text={message.text} sources={message.sources} />
         )}
       </div>
-      {!isUser && (
-        <button
-          className="btn btn-sm border-0 align-self-end copy-btn"
-          onClick={handleCopy}
-          title="Copier le message"
-          style={{ opacity: 0 }}
-        >
-          {copied ? <Check size={16} /> : <Copy size={16} />}
-        </button>
-      )}
+
+      {!isUser && <CopyButton text={message.text} />}
     </div>
   )
 }

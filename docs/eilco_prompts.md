@@ -26,7 +26,7 @@ Informations de base sur l'établissement, utilisables pour contextualiser les r
 
 ## Personas disponibles
 
-Le système définit 4 personas différents pour adapter le comportement de l'assistant :
+Le fichier définit 4 personas différents pour adapter le comportement de l'assistant :
 
 ### 1. Academic Advisor (Conseiller Académique)
 

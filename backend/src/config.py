@@ -38,5 +38,3 @@ class Config:
         self.use_query_router = True
         # FastAPI numero de port par défaut
         self.port = 8000
-        # FastAPI numero de port si le port par défaut est utilisé
-        self.default_port = 8072

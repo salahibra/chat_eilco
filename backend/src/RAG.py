@@ -18,7 +18,7 @@ class RAG:
         
         context_parts = []
         token_count = 0
-        max_context_tokens = 4000  # More context for better retrieval-augmented answers
+        max_context_tokens = 2500  # Leave room for response (~2000 words)
         
         for doc in relevant_docs:
             # Estimate tokens (rough: 1 word ≈ 1.3 tokens)
@@ -118,18 +118,17 @@ Rewritten as a complete standalone question:"""
         """
         headers = {"Content-Type": "application/json"}
         
-        # Build messages list: system prompt FIRST, then chat history, then current prompt
+        # Build messages list with chat history
         messages = []
-        
-        # System prompt must be first for proper LLM behavior
-        messages.append({"role": "system", "content": "Tu es ChatEILCO, l'assistant virtuel officiel de l'EILCO (École d'Ingénieur du Littoral Côte d'Opale). Réponds toujours en français de manière claire, structurée et informative. Base tes réponses sur le contexte fourni."})
         
         # Add last 6 messages from chat history if provided
         if chat_history:
+            # Keep only the last 6 messages
             recent_messages = chat_history[-6:] if len(chat_history) > 6 else chat_history
             messages.extend(recent_messages)
         
-        # Add current prompt with context
+        # Add system prompt and current prompt
+        messages.append({"role": "system", "content": "Tu es ChatEILCO, l'assistant virtuel de l'EILCO. Réponds toujours en français."})
         messages.append({"role": "user", "content": str(prompt)})
         
         payload = {

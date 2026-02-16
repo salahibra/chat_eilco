@@ -12,7 +12,31 @@ class RAG:
         self.prompt = prompt
 
     def augment_prompt(self, query: str, relevant_docs: str=None):
-        context = "\n\n".join([doc.page_content for doc in relevant_docs])
+        """Augment prompt with context, limiting to max tokens."""
+        if not relevant_docs:
+            return self.prompt.format(context="", question=query)
+        
+        context_parts = []
+        token_count = 0
+        max_context_tokens = 125000  # Leave room for response
+        
+        for doc in relevant_docs:
+            # Estimate tokens (rough: 1 word ≈ 1.3 tokens)
+            doc_tokens = len(doc.page_content.split()) * 1.3
+            
+            if token_count + doc_tokens < max_context_tokens:
+                context_parts.append(doc.page_content)
+                token_count += doc_tokens
+            else:
+                # Truncate current doc to fit
+                remaining_tokens = max_context_tokens - token_count
+                words_available = int(remaining_tokens / 1.3)
+                truncated = " ".join(doc.page_content.split()[:words_available])
+                if truncated:
+                    context_parts.append(truncated + "...")
+                break
+        
+        context = "\n\n".join(context_parts)
         augmented_prompt = self.prompt.format(
             context=context,
             question=query

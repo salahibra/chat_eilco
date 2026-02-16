@@ -18,7 +18,7 @@ class RAG:
         
         context_parts = []
         token_count = 0
-        max_context_tokens = 2500  # Leave room for response (~2000 words)
+        max_context_tokens = 120000  # Leave room for response (~2000 words)
         
         for doc in relevant_docs:
             # Estimate tokens (rough: 1 word ≈ 1.3 tokens)

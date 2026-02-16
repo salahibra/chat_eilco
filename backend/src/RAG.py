@@ -18,7 +18,7 @@ class RAG:
         
         context_parts = []
         token_count = 0
-        max_context_tokens = 125000  # Leave room for response
+        max_context_tokens = 2500  # Leave room for response (~2000 words)
         
         for doc in relevant_docs:
             # Estimate tokens (rough: 1 word ≈ 1.3 tokens)
@@ -59,18 +59,30 @@ class RAG:
         if not chat_history or len(chat_history) == 0:
             return user_query
         
-        # Build context from last 3 messages
-        recent_context = chat_history[-3:] if len(chat_history) > 3 else chat_history
+        # Check if query is very short and reference-dependent (e.g., "et pour...", "et pour Génie X?")
+        # These need special handling to incorporate previous context
+        query_lower = user_query.lower().strip()
+        is_reference_dependent = (
+            query_lower.startswith("et pour") or 
+            query_lower.startswith("et de") or
+            query_lower.startswith("et les") or
+            (len(query_lower.split()) <= 5 and ("?" in query_lower or "et" in query_lower))
+        )
+        
+        # If query is reference-dependent, use more context
+        context_messages = 5 if is_reference_dependent else 3
+        recent_context = chat_history[-context_messages:] if len(chat_history) > context_messages else chat_history
         context_str = "\n".join([f"{msg.get('role', 'unknown')}: {msg.get('content', '')}" for msg in recent_context])
         
-        condense_prompt = f"""Based on this conversation context, rewrite the latest user question as a standalone, clear question that incorporates relevant context from the conversation.
+        condense_prompt = f"""Based on this conversation context, rewrite the latest user question as a complete, standalone question.
+If the question is short or references the previous question (e.g., "et pour X?"), include the structure from the previous question.
 
 Context:
 {context_str}
 
 User's latest question: {user_query}
 
-Rewritten standalone question:"""
+Rewritten as a complete standalone question:"""
         
         headers = {"Content-Type": "application/json"}
         payload = {

@@ -146,6 +146,28 @@ class QueryRouter:
         query = state["query"]
         query_lower = query.lower().strip()
         
+        # Conversational-only patterns that should NEVER trigger retrieval
+        # (politeness, acknowledgments, simple responses)
+        conversational_only_patterns = [
+            "svp", "s'il vous plaît", "s'il te plaît", "stp",
+            "merci", "thank you", "gracias", "merci beaucoup",
+            "d'accord", "ok", "oui", "non", "yes", "no",
+            "super", "cool", "good", "bien", "très bien",
+            "c'est gentil", "c'est aimable",
+            "à bientôt", "au revoir", "goodbye", "bye",
+            "bonjour", "hello", "salut", "hi", "coucou",
+            "pardon", "sorry", "excuse", "je suis désolé"
+        ]
+        
+        # Check if query is ONLY a conversational pattern (exact match)
+        is_pure_conversational = query_lower in conversational_only_patterns
+        
+        # If pure conversational, NEVER retrieve
+        if is_pure_conversational:
+            state["needs_retrieval"] = False
+            state["reasoning"] = f"Pure conversational pattern: '{query_lower}' requires no retrieval"
+            return state
+        
         # French question words (mots interrogatifs)
         french_question_words = [
             "quoi", "quand", "où", "pourquoi", "comment", "quels", "quelle", "quel",

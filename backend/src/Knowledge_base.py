@@ -41,8 +41,14 @@ class Knowledge_base:
                 "export_type": self.EXPORT_TYPE,
             },
         )
+        # print the number of documents  and the longest document loaded
+    
             
         documents = loader.load()
+        print(f"Number of documents loaded: {len(documents)}")
+        if documents:
+            longest_doc = max(documents, key=lambda x: len(x.page_content))
+            print(f"Longest document length: {len(longest_doc.page_content)} characters")
         return documents
     
 

@@ -19,8 +19,8 @@ class Config:
         self.prompt = PromptTemplate.from_template(get_rag_prompt())
 
         self.persist_directory = str(backend_dir / "data" / "vectorstore")
-        self.top_k = 6
-        self.chunk_max_tokens = 1000  # Augmenté pour plus de contexte par chunk
+        self.top_k = 5
+        self.chunk_max_tokens = 800  # Augmenté pour plus de contexte par chunk
         self.llm_name = "mistral"
         # Lire l'URL de l'API LLM depuis la variable d'environnement
 

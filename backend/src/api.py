@@ -159,6 +159,13 @@ async def chat(request: Chat):
         # Utiliser le routeur de requêtes pour classifier et déterminer le besoin de récupération
         if query_router:
             routing_result = query_router.route(request.message, chat_history)
+            if routing_result.get("needs_clarification"):
+                return QueryResponse(
+                    query=request.message,
+                    answer=routing_result["clarification_question"],
+                    sources=[],
+                    requires_input=True  # ← Tell frontend to wait for more info
+                )
             classification = routing_result["classification"]
             reasoning = routing_result["reasoning"]
             needs_retrieval = routing_result["needs_retrieval"]

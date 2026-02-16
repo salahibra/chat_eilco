@@ -56,9 +56,9 @@ def get_history(session_id: str, limit: int = 6):
     history = []
     for row in rows[-limit:]:
         role, content = row[0], row[1]
-        # Clip assistant content to first 100 characters
-        if role == "assistant" and len(content) > 50:
-            content = content[:50] + "..."
+        # Clip assistant content to keep context manageable but still useful
+        if role == "assistant" and len(content) > 300:
+            content = content[:300] + "..."
         history.append({"role": role, "content": content})
     return history
 

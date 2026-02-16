@@ -154,7 +154,13 @@ RAG_PROMPT = """Contexte institutionnel de l'EILCO:
 {context}
 ---------------------
 
-En te basant UNIQUEMENT sur le contexte ci-dessus, réponds à la question de l'étudiant.
+Instructions:
+- Réponds UNIQUEMENT en te basant sur le contexte ci-dessus.
+- Structure ta réponse clairement avec des paragraphes ou des listes à puces si approprié.
+- Si plusieurs informations pertinentes sont présentes dans le contexte, synthétise-les de manière cohérente.
+- Si le contexte ne contient pas assez d'information pour répondre complètement, indique-le clairement.
+- Ne répète pas le contexte mot pour mot : reformule et organise l'information.
+- Sois précis, concis et utile.
 
 Question: {question}
 

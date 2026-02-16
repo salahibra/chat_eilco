@@ -216,8 +216,8 @@ class QueryRouter:
             needs_retrieval = False
         elif classification == "knowledge_seeking":
             needs_retrieval = True
-        else:  # ambiguous - default to safe behavior (no retrieval)
-            needs_retrieval = False
+        else:  # ambiguous - default to retrieval to avoid missing relevant answers
+            needs_retrieval = True
         
         state["needs_retrieval"] = needs_retrieval
         

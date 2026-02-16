@@ -148,21 +148,20 @@ class ContextWindowRetriever:
         
         # Expand context around each result
         expanded_docs = []
-        processed_sources = set()
+        seen_content = set()
         
         for doc in top_docs:
-            source = doc.metadata.get('source', 'unknown')
-            
             # Get surrounding documents
             context_docs = self._get_context_window(doc)
             
             # Merge them
             merged = self._merge_documents(context_docs)
             
-            # Avoid duplicates (same source already processed)
-            if source not in processed_sources:
+            # Deduplicate by content hash to keep multiple chunks from the same source
+            content_hash = hash(merged.page_content)
+            if content_hash not in seen_content:
                 expanded_docs.append(merged)
-                processed_sources.add(source)
+                seen_content.add(content_hash)
         
         return expanded_docs
 

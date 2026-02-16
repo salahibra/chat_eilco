@@ -2,3 +2,5 @@
 __pycache__/
 backend/vectorstore/
 node_modules/
+vectorstore/
+chat_eilco.db

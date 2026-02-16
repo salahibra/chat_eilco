@@ -11,7 +11,8 @@ class Config:
         backend_dir = config_dir.parent
         
         self.dir_files = str(backend_dir / "data" / "pdf_files")
-        self.embedding_model_id = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"        self.export_type = ExportType.DOC_CHUNKS
+        self.embedding_model_id = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"        
+        self.export_type = ExportType.DOC_CHUNKS
         self.question = "EILCO?"
         
         # Utilise le prompt personnalisé EILCO pour RAG

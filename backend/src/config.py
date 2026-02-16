@@ -11,16 +11,15 @@ class Config:
         backend_dir = config_dir.parent
         
         self.dir_files = str(backend_dir / "data" / "pdf_files")
-        self.embedding_model_id = "sentence-transformers/all-MiniLM-L6-v2"
-        self.export_type = ExportType.DOC_CHUNKS
+        self.embedding_model_id = "sentence-transformers/paraphrase-multilingual-mpnet-base-v2"        self.export_type = ExportType.DOC_CHUNKS
         self.question = "EILCO?"
         
         # Utilise le prompt personnalisé EILCO pour RAG
         self.prompt = PromptTemplate.from_template(get_rag_prompt())
 
         self.persist_directory = str(backend_dir / "data" / "vectorstore")
-        self.top_k = 5
-        self.chunk_max_tokens = 800  # Augmenté pour plus de contexte par chunk
+        self.top_k = 10
+        self.chunk_max_tokens = 512  # Augmenté pour plus de contexte par chunk
         self.llm_name = "mistral"
         # Lire l'URL de l'API LLM depuis la variable d'environnement
 

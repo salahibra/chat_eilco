@@ -26,7 +26,7 @@ class ContextWindowRetriever:
         self.top_k = top_k
         self.context_window = context_window
         self.base_retriever = vectorstore.as_retriever(
-            search_type="mmr",
+            search_type="similarity",
             search_kwargs={"k": top_k}
         )
         # Construire une carte des documents par source pour l'expansion du contexte

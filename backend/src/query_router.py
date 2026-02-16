@@ -4,7 +4,7 @@ Uses an LLM to intelligently determine query intent.
 """
 
 import json
-from typing import List, Literal
+from typing import Literal
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from typing_extensions import TypedDict, Annotated
@@ -19,9 +19,6 @@ class QueryRouterState(TypedDict):
     classification: Literal["conversational", "knowledge_seeking", "ambiguous"]
     reasoning: str
     needs_retrieval: bool
-    needs_clarification: bool
-    clarification_question: str
-    missing_context: List[str]
 
 
 class QueryRouter:
@@ -41,13 +38,11 @@ class QueryRouter:
         # Add nodes
         graph.add_node("classify", self._classify_query)
         graph.add_node("route", self._route_query)
-        graph.add_node("clarify", self._clarify_query)
         
         # Add edges
         graph.add_edge(START, "classify")
         graph.add_edge("classify", "route")
-        graph.add_edge("route", "clarify")
-        graph.add_edge("clarify", END)
+        graph.add_edge("route", END)
         
         return graph.compile()
     

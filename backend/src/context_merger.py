@@ -88,11 +88,7 @@ class ContextWindowRetriever:
         return self.source_documents[source][start_idx:end_idx]
     
     def _merge_documents(self, docs: List[Document]) -> Document:
-        """Merge multiple documents into one with better separator and preserve metadata.
-        
-        Truncates adjacent chunks (before/after) to 100 characters to reduce context bloat
-        while keeping the main document full.
-        """
+        """Merge multiple documents into one with better separator and preserve metadata."""
         if not docs:
             return None
         
@@ -100,22 +96,7 @@ class ContextWindowRetriever:
         main_doc = docs[0]
         
         # Merge content with clear separator
-        # Keep main doc (index 0) full, truncate adjacent chunks (index > 0) to 100 chars
-        merged_parts = []
-        for i, doc in enumerate(docs):
-            if i == 0:
-                # Main document - keep full content
-                merged_parts.append(doc.page_content)
-            else:
-                # Adjacent chunk - truncate to 100 chars with indicator
-                content = doc.page_content
-                if len(content) > 100:
-                    truncated = content[:100].rstrip() + "..."
-                else:
-                    truncated = content
-                merged_parts.append(f"[Adjacent context]\n{truncated}")
-        
-        merged_content = "\n\n---\n\n".join(merged_parts)
+        merged_content = "\n\n---\n\n".join([d.page_content for d in docs])
         
         # Preserve the dl_meta structure from the main document
         metadata = {**main_doc.metadata}

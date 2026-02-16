@@ -20,7 +20,7 @@ class Config:
 
         self.persist_directory = str(backend_dir / "data" / "vectorstore")
         self.top_k = 10
-        self.chunk_max_tokens = 512  # Augmenté pour plus de contexte par chunk
+        self.chunk_max_tokens = 1024  # Augmenté pour plus de contexte par chunk
         self.llm_name = "mistral"
         # Lire l'URL de l'API LLM depuis la variable d'environnement
 

@@ -5,7 +5,14 @@
 ChatEILCO est une application web intelligente basée sur une architecture RAG (Retrieval-Augmented Generation) conçue pour fournir des réponses précises et contextualisées concernant les informations académiques et administratives de l'école EILCO.
 
 L'application combine un frontend interactif avec un backend puissant utilisant des modèles de langage (LLM) pour offrir une expérience conversationnelle fluide et informée.
+## Compilation de llama.cpp
 
+Pour garantir la stabilité de l’inférence, utilisez le fork suivant (compatible avec ce projet) plutôt que le dépôt officiel, qui peut évoluer :
+
+```bash
+git clone https://github.com/salahibra/llama.cpp
+```
+Vous pouvez consulter la documentation de llama.cpp pour les étapes de compilation (CPU/CUDA).
 ## Frontend
 
 ### Exécution en mode développement
